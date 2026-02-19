@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3d2e" />
+  <title>AtivaGestão Pecuária 4.0 — Mobile v2</title>
+
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111a2e; --muted:#8ea0c0; --txt:#e9f0ff;
+      --brand:#19c37d; --brand2:#0aa36a; --warn:#ffcc00; --bad:#ff4d4f; --ok:#22c55e;
+      --line:rgba(255,255,255,.10);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius:18px;
+      --pad:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; font-family:var(--sans); color:var(--txt);
+      background:
+        radial-gradient(1200px 900px at 30% -10%, rgba(25,195,125,.18), transparent 60%),
+        radial-gradient(900px 700px at 100% 0%, rgba(14,165,233,.18), transparent 55%),
+        var(--bg);
+    }
+    .wrap{ max-width:1150px; margin:0 auto; padding:18px 14px 40px; }
+    header{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 10px; }
+    .brand{ display:flex; flex-direction:column; gap:2px; }
+    .brand .t1{ font-weight:900; letter-spacing:.2px; font-size:18px; }
+    .brand .t2{ color:var(--muted); font-size:12px; }
+    .pill{
+      display:flex; gap:8px; align-items:center; padding:8px 10px;
+      background: rgba(25,195,125,.12); border:1px solid rgba(25,195,125,.25);
+      border-radius:999px; font-size:12px; color:#c9ffe8; white-space:nowrap;
+    }
+
+    .topbar{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      padding:10px; margin:8px 0 12px;
+      background: rgba(255,255,255,.04); border:1px solid var(--line); border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+    }
+
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding:10px;
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:999px;
+      backdrop-filter: blur(10px);
+    }
+    .tab{
+      cursor:pointer; user-select:none;
+      padding:10px 12px; border-radius:999px;
+      border:1px solid transparent;
+      color:var(--muted);
+      font-weight:800; font-size:13px;
+    }
+    .tab.active{
+      color:#062015;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      box-shadow: 0 10px 20px rgba(25,195,125,.20);
+      border-color: rgba(255,255,255,.16);
+    }
+
+    .grid{ display:grid; gap:14px; margin-top:14px; grid-template-columns: 1fr; }
+    @media(min-width: 980px){
+      .grid.two{ grid-template-columns: 1.05fr .95fr; }
+      .grid.three{ grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .card{
+      background: rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .hd{
+      padding:14px var(--pad);
+      border-bottom:1px solid var(--line);
+      display:flex; justify-content:space-between; align-items:flex-start; gap:10px;
+    }
+    .card .hd .h{ font-weight:950; letter-spacing:.2px; }
+    .card .hd .s{ color:var(--muted); font-size:12px; margin-top:4px; line-height:1.35; }
+    .card .bd{ padding:14px var(--pad); }
+
+    .row{ display:grid; grid-template-columns: 1fr; gap:10px; margin-bottom:12px; }
+    @media(min-width:700px){
+      .row.cols2{ grid-template-columns: 1fr 1fr; }
+      .row.cols3{ grid-template-columns: 1fr 1fr 1fr; }
+      .row.cols4{ grid-template-columns: 1fr 1fr 1fr 1fr; }
+    }
+
+    label{ display:block; font-size:12px; color:var(--muted); margin:0 0 6px; }
+    input, select, textarea{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.25);
+      color: var(--txt);
+      outline:none;
+    }
+    textarea{ min-height:90px; resize:vertical; }
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(25,195,125,.55);
+      box-shadow: 0 0 0 3px rgba(25,195,125,.15);
+    }
+
+    .btns{ display:flex; flex-wrap:wrap; gap:10px; }
+    button{
+      cursor:pointer;
+      border:none;
+      padding:12px 14px;
+      border-radius:14px;
+      font-weight:950;
+      color:#062015;
+      background: linear-gradient(135deg, var(--brand), var(--brand2));
+      box-shadow: 0 10px 20px rgba(25,195,125,.20);
+    }
+    button.secondary{
+      color: var(--txt);
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+    button.danger{
+      color: #fff;
+      background: rgba(255,77,79,.18);
+      border:1px solid rgba(255,77,79,.45);
+      box-shadow:none;
+    }
+
+    .kpis{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    @media(min-width:700px){ .kpis{ grid-template-columns: repeat(4, 1fr); } }
+
+    .kpi{
+      padding:12px;
+      border-radius:16px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.10);
+      min-height:80px;
+    }
+    .kpi .t{ font-size:12px; color:var(--muted); margin-bottom:6px;}
+    .kpi .v{ font-size:20px; font-weight:1000; letter-spacing:.2px;}
+    .kpi .b{ font-family:var(--mono); font-size:11px; color:rgba(233,240,255,.72); margin-top:6px; }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color: var(--txt);
+      font-size:12px; font-weight:900;
+      white-space:nowrap;
+    }
+    .badge.ok{ border-color: rgba(34,197,94,.45); background: rgba(34,197,94,.12); }
+    .badge.warn{ border-color: rgba(255,204,0,.45); background: rgba(255,204,0,.12); }
+    .badge.bad{ border-color: rgba(255,77,79,.55); background: rgba(255,77,79,.12); }
+
+    .hint{ color:var(--muted); font-size:12px; line-height:1.5; }
+    .hr{ height:1px; background: var(--line); margin:14px 0; }
+
+    .summary{
+      white-space:pre-wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.22);
+      border: 1px dashed rgba(255,255,255,.18);
+    }
+
+    .footer{ margin-top:14px; color: rgba(233,240,255,.55); font-size:12px; text-align:center; }
+    .hide{ display:none !important; }
+
+    .table{
+      width:100%; border-collapse:separate; border-spacing:0;
+      overflow:hidden; border-radius:16px; border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+    }
+    .table th, .table td{
+      padding:10px 10px; font-size:12px; border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .table th{ text-align:left; color:rgba(233,240,255,.85); font-weight:950; background: rgba(255,255,255,.04);}
+    .table td{ color:rgba(233,240,255,.78); font-family: var(--mono); }
+    .table tr:last-child td{ border-bottom:none; }
+
+    /* PRINT / PDF */
+    @media print{
+      body{ background:#fff; color:#000; }
+      .wrap{ max-width:none; padding:0; }
+      header, .tabs, .topbar, .footer, .no-print{ display:none !important; }
+      .card{ box-shadow:none; border:1px solid #ddd; background:#fff; }
+      .card .hd{ border-bottom:1px solid #ddd; }
+      .hint{ color:#333 !important; }
+      .summary{ border:1px dashed #999; background:#fff; color:#000; }
+      .badge{ border:1px solid #999; background:#fff; color:#000; }
+      .kpi{ border:1px solid #ddd; background:#fff; }
+      .table{ border:1px solid #ddd; background:#fff; }
+      .table th{ background:#f3f3f3; color:#000; }
+      .table td{ color:#000; }
+      #relatorio{ display:block !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="t1">AtivaGestão Pecuária 4.0</div>
+        <div class="t2">Decisão rápida no curral e no pasto • Offline • v2 (Lotes + Alertas + Relatório)</div>
+      </div>
+      <div class="pill">UA = 450 kg PV • @ = 30 kg (padrão)</div>
+    </header>
+
+    <!-- Multi-lote / Cliente -->
+    <div class="topbar no-print">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <div style="min-width:240px;">
+          <label style="margin:0 0 6px;">Perfil / Lote / Cliente</label>
+          <select id="profileSelect"></select>
+        </div>
+        <div style="min-width:240px;">
+          <label style="margin:0 0 6px;">Nome do novo perfil</label>
+          <input id="profileName" placeholder="Ex.: Fazenda X - Lote A">
+        </div>
+      </div>
+      <div class="btns">
+        <button class="secondary" onclick="profiles.saveAs()">Salvar como</button>
+        <button class="secondary" onclick="profiles.loadSelected()">Carregar</button>
+        <button class="danger" onclick="profiles.deleteSelected()">Excluir</button>
+      </div>
+    </div>
+
+    <div class="tabs no-print" role="tablist" aria-label="Abas">
+      <div class="tab active" data-tab="lotacao">Taxa de Lotação</div>
+      <div class="tab" data-tab="gmd">GMD</div>
+      <div class="tab" data-tab="lucro">Lucro Recria/Engorda</div>
+      <div class="tab" data-tab="cenarios">Simulador</div>
+      <div class="tab" data-tab="alertas">Alertas</div>
+      <div class="tab" data-tab="relatorio">Relatório (PDF)</div>
+      <div class="tab" data-tab="ajuda">Como usar</div>
+    </div>
+
+    <!-- LOTACAO -->
+    <section id="lotacao" class="tabpane">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Taxa de Lotação (UA/ha)</div>
+              <div class="s">UA = Peso Vivo Total / 450. Compare com capacidade e use margem de segurança.</div>
+            </div>
+            <span id="lotStatus" class="badge">—</span>
+          </div>
+          <div class="bd">
+            <div class="row cols4">
+              <div>
+                <label>Nº de animais (cabeças)</label>
+                <input id="lot_n" type="number" inputmode="numeric" min="0" step="1" value="50">
+              </div>
+              <div>
+                <label>Peso médio (kg PV)</label>
+                <input id="lot_pv" type="number" inputmode="decimal" min="0" step="0.1" value="350">
+              </div>
+              <div>
+                <label>Área do pasto (ha)</label>
+                <input id="lot_area" type="number" inputmode="decimal" min="0" step="0.1" value="25">
+              </div>
+              <div>
+                <label>Capacidade (UA/ha) <span class="hint">(opcional)</span></label>
+                <input id="lot_cap" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Ex.: 1.20">
+              </div>
+            </div>
+
+            <div class="row cols2">
+              <div>
+                <label>Margem de segurança (%)</label>
+                <input id="lot_margem" type="number" inputmode="decimal" min="0" step="1" value="15">
+              </div>
+              <div>
+                <label>Observação rápida do pasto <span class="hint">(opcional)</span></label>
+                <input id="lot_obs" placeholder="Ex.: Pasto baixo, precisa ajustar lotação">
+              </div>
+            </div>
+
+            <div class="btns">
+              <button onclick="calcAll()">Atualizar tudo</button>
+              <button class="secondary" onclick="copySummary('lot')">Copiar resumo</button>
+            </div>
+
+            <div class="hr"></div>
+            <div class="kpis">
+              <div class="kpi"><div class="t">Peso Vivo Total</div><div class="v" id="k_pvt">—</div><div class="b">kg PV</div></div>
+              <div class="kpi"><div class="t">UA Total</div><div class="v" id="k_ua">—</div><div class="b">UA</div></div>
+              <div class="kpi"><div class="t">UA/ha</div><div class="v" id="k_uaha">—</div><div class="b">UA/ha</div></div>
+              <div class="kpi"><div class="t">Cabeças/ha</div><div class="v" id="k_cabha">—</div><div class="b">cab/ha</div></div>
+            </div>
+
+            <div class="hr"></div>
+            <div class="hint" id="lotHint">Preencha e clique em Atualizar.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Resumo pronto (WhatsApp)</div>
+              <div class="s">Texto direto para decisão e registro.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="btns">
+              <button class="secondary" onclick="copySummary('lot')">Copiar resumo</button>
+            </div>
+            <div class="hr"></div>
+            <div id="lotSummary" class="summary">Preencha e clique em Atualizar.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GMD -->
+    <section id="gmd" class="tabpane hide">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">GMD (Ganho Médio Diário)</div>
+              <div class="s">Por datas (recomendado) ou informando dias. O app usa isso também no Simulador.</div>
+            </div>
+            <span id="gmdStatus" class="badge">—</span>
+          </div>
+          <div class="bd">
+            <div class="row cols2">
+              <div>
+                <label>Peso inicial (kg PV)</label>
+                <input id="g_p0" type="number" inputmode="decimal" min="0" step="0.1" value="320">
+              </div>
+              <div>
+                <label>Peso final (kg PV)</label>
+                <input id="g_p1" type="number" inputmode="decimal" min="0" step="0.1" value="380">
+              </div>
+            </div>
+
+            <div class="row cols3">
+              <div>
+                <label>Data inicial <span class="hint">(opcional)</span></label>
+                <input id="g_d0" type="date">
+              </div>
+              <div>
+                <label>Data final <span class="hint">(opcional)</span></label>
+                <input id="g_d1" type="date">
+              </div>
+              <div>
+                <label>Dias no período <span class="hint">(se não usar datas)</span></label>
+                <input id="g_dias" type="number" inputmode="numeric" min="1" step="1" value="60">
+              </div>
+            </div>
+
+            <div class="row cols2">
+              <div>
+                <label>Meta de GMD (kg/dia)</label>
+                <input id="g_meta" type="number" inputmode="decimal" min="0" step="0.01" value="0.8">
+              </div>
+              <div>
+                <label>Categoria (ajuda no ajuste)</label>
+                <select id="g_cat">
+                  <option value="recria">Recria</option>
+                  <option value="engorda" selected>Engorda</option>
+                  <option value="cria">Cria / Bezerro</option>
+                  <option value="vacas">Vacas</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btns">
+              <button onclick="calcAll()">Atualizar tudo</button>
+              <button class="secondary" onclick="copySummary('gmd')">Copiar resumo</button>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="kpis">
+              <div class="kpi"><div class="t">Dias</div><div class="v" id="kg_dias">—</div><div class="b">dias</div></div>
+              <div class="kpi"><div class="t">Ganho total</div><div class="v" id="kg_ganho">—</div><div class="b">kg</div></div>
+              <div class="kpi"><div class="t">GMD</div><div class="v" id="kg_gmd">—</div><div class="b">kg/dia</div></div>
+              <div class="kpi"><div class="t">Situação</div><div class="v" id="kg_sit">—</div><div class="b">meta</div></div>
+            </div>
+
+            <div class="hr"></div>
+            <div id="gmdSummary" class="summary">Preencha e clique em Atualizar.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Recomendação (automática)</div>
+              <div class="s">Prioridades quando o GMD está baixo (campo).</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div id="gmdAction" class="hint">Calcule para aparecer a recomendação.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LUCRO -->
+    <section id="lucro" class="tabpane hide">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Lucro na Recria/Engorda (arroba = 30 kg PV)</div>
+              <div class="s">Compra e venda em R$/@ (arroba viva 30 kg). Custo diário + outros custos. Resultado por cabeça e total.</div>
+            </div>
+            <span id="lucStatus" class="badge">—</span>
+          </div>
+          <div class="bd">
+            <div class="row cols4">
+              <div>
+                <label>Nº de animais</label>
+                <input id="l_n" type="number" inputmode="numeric" min="1" step="1" value="30">
+              </div>
+              <div>
+                <label>Dias no sistema</label>
+                <input id="l_dias" type="number" inputmode="numeric" min="1" step="1" value="90">
+              </div>
+              <div>
+                <label>Peso entrada (kg PV)</label>
+                <input id="l_p0" type="number" inputmode="decimal" min="0" step="0.1" value="330">
+              </div>
+              <div>
+                <label>Peso saída (kg PV)</label>
+                <input id="l_p1" type="number" inputmode="decimal" min="0" step="0.1" value="480">
+              </div>
+            </div>
+
+            <div class="row cols2">
+              <div>
+                <label>Preço compra (R$/@)</label>
+                <input id="l_pc" type="number" inputmode="decimal" min="0" step="0.01" value="280">
+              </div>
+              <div>
+                <label>Preço venda (R$/@)</label>
+                <input id="l_pv" type="number" inputmode="decimal" min="0" step="0.01" value="310">
+              </div>
+            </div>
+
+            <div class="row cols3">
+              <div>
+                <label>Custo diário (R$/cab/dia)</label>
+                <input id="l_cd" type="number" inputmode="decimal" min="0" step="0.01" value="12.50">
+              </div>
+              <div>
+                <label>Outros custos (R$/cab) <span class="hint">(frete, vacina, comissão…)</span></label>
+                <input id="l_outros" type="number" inputmode="decimal" min="0" step="0.01" value="80">
+              </div>
+              <div>
+                <label>Mortalidade (%) <span class="hint">(opcional)</span></label>
+                <input id="l_mort" type="number" inputmode="decimal" min="0" max="20" step="0.1" value="0">
+              </div>
+            </div>
+
+            <div class="btns">
+              <button onclick="calcAll()">Atualizar tudo</button>
+              <button class="secondary" onclick="copySummary('luc')">Copiar resumo</button>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="kpis">
+              <div class="kpi"><div class="t">@ entrada (30 kg PV)</div><div class="v" id="kl_ae">—</div><div class="b">@</div></div>
+              <div class="kpi"><div class="t">@ saída (30 kg PV)</div><div class="v" id="kl_as">—</div><div class="b">@</div></div>
+              <div class="kpi"><div class="t">Lucro por cabeça</div><div class="v" id="kl_lcab">—</div><div class="b">R$/cab</div></div>
+              <div class="kpi"><div class="t">Lucro total</div><div class="v" id="kl_ltot">—</div><div class="b">R$</div></div>
+            </div>
+
+            <div class="hr"></div>
+            <div class="kpis">
+              <div class="kpi"><div class="t">Custo compra (total)</div><div class="v" id="kl_cc">—</div><div class="b">R$</div></div>
+              <div class="kpi"><div class="t">Custo engorda (total)</div><div class="v" id="kl_ce">—</div><div class="b">R$</div></div>
+              <div class="kpi"><div class="t">Receita venda (total)</div><div class="v" id="kl_rv">—</div><div class="b">R$</div></div>
+              <div class="kpi"><div class="t">ROI (%)</div><div class="v" id="kl_roi">—</div><div class="b">retorno</div></div>
+            </div>
+
+            <div class="hr"></div>
+            <div id="lucSummary" class="summary">Preencha e clique em Atualizar.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Diagnóstico (onde mexer primeiro)</div>
+              <div class="s">Se deu ruim, o app aponta a alavanca mais forte: preço, custo diário, GMD ou dias.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div id="lucDiag" class="hint">Calcule para ver o diagnóstico.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENARIOS -->
+    <section id="cenarios" class="tabpane hide">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Simulador de Cenários (alavancas de lucro)</div>
+              <div class="s">Clique em “Atualizar tudo” antes. O simulador usa os dados da aba Lucro e GMD.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="btns">
+              <button onclick="calcAll()">Atualizar tudo</button>
+              <button class="secondary" onclick="buildScenarios()">Gerar cenários</button>
+            </div>
+            <div class="hr"></div>
+            <div class="hint">
+              Cenários padrão: <b>+10/@ venda</b>, <b>-10/@ compra</b>, <b>-R$1 custo diário</b>, <b>+0,10 kg/dia GMD</b>, <b>-10 dias</b>.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Tabela de impacto (lucro por cabeça)</div>
+              <div class="s">Mostra qual alavanca dá mais resultado no seu caso.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <table class="table" id="scTable">
+              <thead><tr><th>Cenário</th><th>Lucro/cab (R$)</th><th>Δ vs base (R$)</th></tr></thead>
+              <tbody><tr><td colspan="3" style="color:rgba(233,240,255,.6); font-family:var(--sans)">Clique em “Gerar cenários”.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALERTAS -->
+    <section id="alertas" class="tabpane hide">
+      <div class="grid three">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Alerta — Lotação</div>
+              <div class="s">Semáforo conforme capacidade informada e margem.</div>
+            </div>
+            <span id="aLot" class="badge">—</span>
+          </div>
+          <div class="bd">
+            <div id="aLotTxt" class="hint">Calcule para ver.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Alerta — GMD</div>
+              <div class="s">Semáforo conforme meta definida.</div>
+            </div>
+            <span id="aGmd" class="badge">—</span>
+          </div>
+          <div class="bd">
+            <div id="aGmdTxt" class="hint">Calcule para ver.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Alerta — Lucro</div>
+              <div class="s">Semáforo por lucro/cab e ROI.</div>
+            </div>
+            <span id="aLuc" class="badge">—</span>
+          </div>
+          <div class="bd">
+            <div id="aLucTxt" class="hint">Calcule para ver.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Recomendações rápidas (prioridade)</div>
+              <div class="s">Checklist curto para ação imediata no campo.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div id="aReco" class="summary">Calcule para gerar recomendações.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Resumo executivo (copiar)</div>
+              <div class="s">Texto curto, de consultoria, pronto para enviar.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="btns">
+              <button class="secondary" onclick="copySummary('exec')">Copiar</button>
+            </div>
+            <div class="hr"></div>
+            <div id="execSummary" class="summary">Calcule para gerar.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RELATORIO -->
+    <section id="relatorio" class="tabpane hide">
+      <div class="grid two">
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Dados do relatório</div>
+              <div class="s">Preencha o mínimo. O relatório puxa os cálculos e gera recomendações automaticamente.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="row cols2">
+              <div>
+                <label>Cliente / Propriedade</label>
+                <input id="r_cliente" placeholder="Ex.: Fazenda São José">
+              </div>
+              <div>
+                <label>Município / UF</label>
+                <input id="r_local" placeholder="Ex.: Campos Belos - GO">
+              </div>
+            </div>
+
+            <div class="row cols3">
+              <div>
+                <label>Data</label>
+                <input id="r_data" type="date">
+              </div>
+              <div>
+                <label>Responsável técnico</label>
+                <input id="r_resp" value="Gabriel Oliveira — Técnico em Agropecuária e estudante de Zootecnia">
+              </div>
+              <div>
+                <label>Empresa</label>
+                <input id="r_empresa" value="AtivaGestão Pecuária 4.0">
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <label>Observações do campo (opcional)</label>
+                <textarea id="r_obs" placeholder="Ex.: Pasto com baixa oferta no piquete 3, cocho com disputa, ajuste de lotação sugerido."></textarea>
+              </div>
+            </div>
+
+            <div class="btns no-print">
+              <button onclick="calcAll(); buildReport();">Gerar relatório</button>
+              <button class="secondary" onclick="printReport()">Gerar PDF (imprimir)</button>
+              <button class="secondary" onclick="copyReport()">Copiar relatório</button>
+            </div>
+
+            <div class="hr"></div>
+            <div class="hint">
+              <b>PDF multinível:</b> clique em “Gerar PDF” → escolha “Salvar em PDF”. No iPhone: “Compartilhar” → “Imprimir” → “pinça para ampliar” → “Compartilhar” → “Salvar em Arquivos”.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div>
+              <div class="h">Prévia do relatório (estilo empresa)</div>
+              <div class="s">Formato pronto para entregar ao produtor/associação.</div>
+            </div>
+          </div>
+          <div class="bd">
+            <div id="reportPreview" class="summary">Clique em “Gerar relatório”.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AJUDA -->
+    <section id="ajuda" class="tabpane hide">
+      <div class="card">
+        <div class="hd">
+          <div>
+            <div class="h">Como usar no iPhone (offline)</div>
+            <div class="s">Rodar como “app” e gerar PDF no campo.</div>
+          </div>
+        </div>
+        <div class="bd">
+          <ol class="hint">
+            <li>No computador: salve este arquivo como <span style="font-family:var(--mono)">AtivaGestao_Mobile_v2.html</span>.</li>
+            <li>Envie para o iPhone (AirDrop / WhatsApp / Drive) e abra no <b>Safari</b>.</li>
+            <li>Safari → Compartilhar → <b>Adicionar à Tela de Início</b>. Pronto: vira app.</li>
+            <li>Use perfis para salvar vários lotes/clientes.</li>
+            <li>Relatório → “Gerar PDF” para entregar profissionalmente.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="footer">© AtivaGestão Pecuária 4.0 • v2 • Feito para decisão rápida</div>
+    </section>
+
+    <div class="footer no-print">Dica: dado simples + decisão rápida = lucro. • Use perfis para clientes/lotes.</div>
+  </div>
+
+<script>
+  // ================== CONSTANTES DO APP ==================
+  const UA_KG = 450;          // 1 UA = 450 kg PV
+  const ARROBA_KG = 30;       // arroba utilizada: 30 kg (padrão do usuário)
+  const STORE_KEY_PROFILES = "AtivaGestaoProfiles_v2";
+  const STORE_KEY_LAST = "AtivaGestaoLastProfile_v2";
+
+  // ================== HELPERS ==================
+  const fmt = (n, dec=2) => isFinite(n) ? n.toLocaleString("pt-BR",{minimumFractionDigits:dec, maximumFractionDigits:dec}) : "—";
+  const fmt0 = (n) => fmt(n,0);
+  const val = (id) => {
+    const el = document.getElementById(id);
+    const v = (el?.value ?? "").toString().replace(",", ".");
+    const num = Number(v);
+    return isFinite(num) ? num : 0;
+  };
+  const str = (id) => (document.getElementById(id)?.value ?? "").toString().trim();
+
+  function setBadge(el, type, text){
+    el.className = "badge" + (type ? " " + type : "");
+    el.textContent = text;
+  }
+
+  // ================== TABS ==================
+  document.querySelectorAll(".tab").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      const tab = t.dataset.tab;
+      document.querySelectorAll(".tabpane").forEach(p => p.classList.add("hide"));
+      document.getElementById(tab).classList.remove("hide");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // ================== CÁLCULOS BASE ==================
+  function calcLotacaoData(){
+    const n = val("lot_n");
+    const pv = val("lot_pv");
+    const area = val("lot_area");
+    const cap = val("lot_cap");
+    const margem = val("lot_margem")/100;
+
+    const pvt = n * pv;
+    const ua = pvt / UA_KG;
+    const uaha = area > 0 ? ua / area : 0;
+    const cabha = area > 0 ? n / area : 0;
+
+    // UI
+    document.getElementById("k_pvt").textContent = fmt0(pvt);
+    document.getElementById("k_ua").textContent = fmt(ua, 2);
+    document.getElementById("k_uaha").textContent = fmt(uaha, 2);
+    document.getElementById("k_cabha").textContent = fmt(cabha, 2);
+
+    const badge = document.getElementById("lotStatus");
+    let hint = "";
+    let statusTxt = "Calculado";
+    let type = "";
+
+    if (area <= 0 || n <= 0 || pv <= 0){
+      setBadge(badge, "warn", "⚠️ Preencha os dados");
+      document.getElementById("lotSummary").textContent = "Preencha nº de animais, peso médio e área do pasto.";
+      document.getElementById("lotHint").textContent = "Preencha os campos e atualize.";
+      return { ok:false };
+    }
+
+    if (cap > 0){
+      const limiteSeguro = cap * (1 - margem);
+      if (uaha > cap){
+        type="bad"; statusTxt="🔴 Acima da capacidade";
+        hint = `Acima da capacidade informada. Ação: reduzir lotação OU aumentar oferta (pasto/suplemento) imediatamente.`;
+      } else if (uaha > limiteSeguro){
+        type="warn"; statusTxt="🟡 No limite";
+        hint = `No limite com margem de segurança (${fmt(margem*100,0)}%). Ação: monitorar e planejar ajuste.`;
+      } else {
+        type="ok"; statusTxt="🟢 Dentro do seguro";
+        hint = `Dentro do seguro com margem ${fmt(margem*100,0)}%.`;
+      }
+    } else {
+      type=""; statusTxt="✅ OK (sem capacidade)";
+      hint = `Informe capacidade (UA/ha) para semáforo de lotação.`;
+    }
+    setBadge(badge, type, statusTxt);
+    document.getElementById("lotHint").textContent = hint;
+
+    const obs = str("lot_obs");
+    const resumo =
+`[AtivaGestão] Taxa de Lotação (UA/ha)
+Animais: ${fmt0(n)} | Peso médio: ${fmt(pv,1)} kg
+Área: ${fmt(area,2)} ha
+PV Total: ${fmt0(pvt)} kg | UA Total: ${fmt(ua,2)}
+Lotação: ${fmt(uaha,2)} UA/ha | ${fmt(cabha,2)} cab/ha
+${cap>0 ? `Capacidade: ${fmt(cap,2)} UA/ha (margem ${fmt(margem*100,0)}%)` : "Capacidade: não informada"}
+Status: ${statusTxt}${obs ? `\nObs.: ${obs}` : ""}`;
+    document.getElementById("lotSummary").textContent = resumo;
+
+    return { ok:true, n,pv,area,cap,margem,pvt,ua,uaha,cabha,statusTxt,type };
+  }
+
+  function calcGmdData(){
+    const p0 = val("g_p0");
+    const p1 = val("g_p1");
+    const diasManual = val("g_dias");
+    const d0 = str("g_d0");
+    const d1 = str("g_d1");
+    const meta = val("g_meta");
+
+    let dias = diasManual;
+    if (d0 && d1){
+      const a = new Date(d0);
+      const b = new Date(d1);
+      const diff = Math.round((b - a) / (1000*60*60*24));
+      if (diff > 0) dias = diff;
+    }
+
+    const ganho = p1 - p0;
+    const gmd = dias > 0 ? ganho / dias : 0;
+
+    document.getElementById("kg_dias").textContent = fmt0(dias);
+    document.getElementById("kg_ganho").textContent = fmt(ganho, 1);
+    document.getElementById("kg_gmd").textContent = fmt(gmd, 3);
+
+    const badge = document.getElementById("gmdStatus");
+    const sit = document.getElementById("kg_sit");
+
+    if (dias <= 0 || p0 <= 0 || p1 <= 0){
+      setBadge(badge, "warn", "⚠️ Preencha os dados");
+      document.getElementById("gmdSummary").textContent = "Preencha pesos e dias (ou datas).";
+      document.getElementById("gmdAction").textContent = "Preencha e calcule.";
+      sit.textContent = "—";
+      return { ok:false };
+    }
+
+    let type="", statusTxt="", acao="";
+    if (gmd < meta*0.85){
+      type="bad"; statusTxt="🔴 Abaixo"; sit.textContent="Abaixo";
+      acao =
+`Prioridade (campo):
+1) Água/sombra e acesso ao cocho (vazão/lotação no cocho)
+2) Oferta de pasto (altura/massa) ou ajuste do suplemento
+3) Sanidade: parasitas + mineral
+4) Revisar manejo (estresse/distância) e composição do suplemento`;
+    } else if (gmd < meta){
+      type="warn"; statusTxt="🟡 Atenção"; sit.textContent="Atenção";
+      acao =
+`Ajuste fino:
+1) Melhorar suplemento (qualidade) ou +0,1–0,2% PV
+2) Revisar pasto/mineral
+3) Conferir sanidade e manejo de lote`;
+    } else {
+      type="ok"; statusTxt="🟢 Bom"; sit.textContent="Bom";
+      acao =
+`Manter e girar:
+1) Preservar rotina e conforto
+2) Evitar estresse/calor
+3) Planejar giro (dias curtos = mais lucro)`;
+    }
+
+    setBadge(badge, type, statusTxt);
+    document.getElementById("gmdAction").textContent = acao;
+
+    const resumo =
+`[AtivaGestão] GMD
+Peso inicial: ${fmt(p0,1)} kg | Peso final: ${fmt(p1,1)} kg
+Dias: ${fmt0(dias)} | Ganho: ${fmt(ganho,1)} kg
+GMD: ${fmt(gmd,3)} kg/dia | Meta: ${fmt(meta,2)} kg/dia
+Status: ${statusTxt}`;
+    document.getElementById("gmdSummary").textContent = resumo;
+
+    return { ok:true, p0,p1,dias,ganho,gmd,meta,statusTxt,type };
+  }
+
+  function lucroCore(params){
+    // arroba viva = 30 kg PV
+    const {
+      n, dias, p0, p1, pc, pv, cd, outros, mort
+    } = params;
+
+    const arrobaEntrada = p0 / ARROBA_KG;
+    const arrobaSaida = p1 / ARROBA_KG;
+
+    const custoCompraCab = arrobaEntrada * pc;
+    const receitaVendaCab = arrobaSaida * pv;
+
+    const custoEngordaCab = cd * dias + outros;
+
+    const nEfetivo = n * (1 - mort);
+
+    const lucroCab = receitaVendaCab - custoCompraCab - custoEngordaCab;
+    const lucroTotal = lucroCab * nEfetivo;
+
+    const custoCompraTotal = custoCompraCab * n;
+    const custoEngordaTotal = custoEngordaCab * n;
+    const receitaVendaTotal = receitaVendaCab * nEfetivo;
+
+    const investimentoTotal = custoCompraTotal + custoEngordaTotal;
+    const roi = investimentoTotal > 0 ? (lucroTotal / investimentoTotal) * 100 : 0;
+
+    const gmd = (p1 - p0)/dias;
+
+    return {
+      arrobaEntrada, arrobaSaida,
+      custoCompraCab, receitaVendaCab, custoEngordaCab,
+      lucroCab, lucroTotal,
+      custoCompraTotal, custoEngordaTotal, receitaVendaTotal,
+      investimentoTotal, roi, gmd,
+      nEfetivo
+    };
+  }
+
+  function calcLucroData(){
+    const n = val("l_n");
+    const dias = val("l_dias");
+    const p0 = val("l_p0");
+    const p1 = val("l_p1");
+    const pc = val("l_pc");
+    const pv = val("l_pv");
+    const cd = val("l_cd");
+    const outros = val("l_outros");
+    const mort = val("l_mort")/100;
+
+    const badge = document.getElementById("lucStatus");
+    if (n<=0 || dias<=0 || p0<=0 || p1<=0 || pc<=0 || pv<=0){
+      setBadge(badge, "warn", "⚠️ Preencha os dados");
+      document.getElementById("lucSummary").textContent = "Preencha nº animais, dias, pesos e preços de compra/venda.";
+      document.getElementById("lucDiag").textContent = "Preencha e calcule.";
+      return { ok:false };
+    }
+
+    const out = lucroCore({n,dias,p0,p1,pc,pv,cd,outros,mort});
+
+    document.getElementById("kl_ae").textContent = fmt(out.arrobaEntrada, 2);
+    document.getElementById("kl_as").textContent = fmt(out.arrobaSaida, 2);
+    document.getElementById("kl_lcab").textContent = fmt(out.lucroCab, 2);
+    document.getElementById("kl_ltot").textContent = fmt(out.lucroTotal, 2);
+
+    document.getElementById("kl_cc").textContent = fmt(out.custoCompraTotal, 2);
+    document.getElementById("kl_ce").textContent = fmt(out.custoEngordaTotal, 2);
+    document.getElementById("kl_rv").textContent = fmt(out.receitaVendaTotal, 2);
+    document.getElementById("kl_roi").textContent = fmt(out.roi, 1);
+
+    let type="", statusTxt="";
+    if (out.lucroCab < 0){ type="bad"; statusTxt="🔴 Prejuízo"; }
+    else if (out.lucroCab < 150){ type="warn"; statusTxt="🟡 Margem baixa"; }
+    else { type="ok"; statusTxt="🟢 Lucrativo"; }
+    setBadge(badge, type, statusTxt);
+
+    // diagnóstico objetivo
+    let diag =
+`Base do resultado (arroba viva 30 kg):
+• GMD estimado: ${fmt(out.gmd,3)} kg/dia
+• Compra/cab: R$ ${fmt(out.custoCompraCab,2)}
+• Engorda/cab: R$ ${fmt(out.custoEngordaCab,2)} (custo diário + outros)
+• Venda/cab: R$ ${fmt(out.receitaVendaCab,2)}
+• Lucro/cab: R$ ${fmt(out.lucroCab,2)} | ROI: ${fmt(out.roi,1)}% | Status: ${statusTxt}`;
+
+    if (out.lucroCab < 0){
+      diag +=
+`\n\nPrioridade de correção:
+1) Reduzir DIAS (giro) ou aumentar GMD (animal não pode “parar”).
+2) Cortar custo diário (R$/cab/dia) mantendo desempenho.
+3) Melhorar compra (R$/@) ou timing de venda (R$/@).`;
+    } else {
+      diag +=
+`\n\nPróximo passo:
+• Rode cenários: +10/@ venda, -10/@ compra, -R$1 custo diário, +0,10 kg/dia GMD, -10 dias.
+• Execute a alavanca de maior impacto e menor dificuldade no campo.`;
+    }
+    document.getElementById("lucDiag").textContent = diag;
+
+    const resumo =
+`[AtivaGestão] Lucro Recria/Engorda (arroba=30kg)
+Animais: ${fmt0(n)} | Dias: ${fmt0(dias)} | Mort: ${fmt(mort*100,1)}%
+Entrada: ${fmt(p0,1)} kg (${fmt(out.arrobaEntrada,2)} @) | Saída: ${fmt(p1,1)} kg (${fmt(out.arrobaSaida,2)} @)
+Compra: R$ ${fmt(pc,2)}/@ | Venda: R$ ${fmt(pv,2)}/@
+Custo diário: R$ ${fmt(cd,2)}/cab/dia | Outros: R$ ${fmt(outros,2)}/cab
+Lucro/cab: R$ ${fmt(out.lucroCab,2)} | Lucro total: R$ ${fmt(out.lucroTotal,2)} | ROI: ${fmt(out.roi,1)}%
+Status: ${statusTxt}`;
+    document.getElementById("lucSummary").textContent = resumo;
+
+    return { ok:true, ...out, inputs:{n,dias,p0,p1,pc,pv,cd,outros,mort}, statusTxt, type };
+  }
+
+  // ================== CENÁRIOS ==================
+  function buildScenarios(){
+    const base = calcLucroData();
+    const g = calcGmdData();
+    if (!base.ok){
+      document.getElementById("scTable").querySelector("tbody").innerHTML =
+        `<tr><td colspan="3" style="color:rgba(233,240,255,.6); font-family:var(--sans)">Preencha e calcule o lucro primeiro.</td></tr>`;
+      return;
+    }
+
+    const inp = base.inputs;
+    const baseLuc = base.lucroCab;
+
+    const scenarios = [];
+
+    // +10/@ venda
+    scenarios.push({ name:"+ R$10/@ na venda", p: { ...inp, pv: inp.pv + 10 } });
+
+    // -10/@ compra
+    scenarios.push({ name:"- R$10/@ na compra", p: { ...inp, pc: Math.max(0, inp.pc - 10) } });
+
+    // -R$1 custo diário
+    scenarios.push({ name:"- R$1,00 no custo diário", p: { ...inp, cd: Math.max(0, inp.cd - 1) } });
+
+    // +0.10 kg/dia no GMD (aumenta peso de saída)
+    scenarios.push({ name:"+ 0,10 kg/dia no GMD", p: { ...inp, p1: inp.p0 + ((inp.p1 - inp.p0)/inp.dias + 0.10) * inp.dias } });
+
+    // -10 dias (mantém gmd base e recalcula peso saída)
+    scenarios.push({ name:"- 10 dias (giro mais rápido)", p: (()=>{
+      const dias2 = Math.max(1, inp.dias - 10);
+      const gmdBase = (inp.p1 - inp.p0)/inp.dias;
+      return { ...inp, dias: dias2, p1: inp.p0 + gmdBase * dias2 };
+    })() });
+
+    // opcional: usar GMD da aba GMD se existir
+    if (g.ok){
+      scenarios.push({ name:"Usar GMD medido (aba GMD)", p: { ...inp, p1: inp.p0 + g.gmd * inp.dias } });
+    }
+
+    const rows = scenarios.map(s => {
+      const out = lucroCore(s.p);
+      const d = out.lucroCab - baseLuc;
+      return { name:s.name, lucro: out.lucroCab, delta:d };
+    }).sort((a,b)=> b.delta - a.delta);
+
+    const tbody = rows.map(r => `
+      <tr>
+        <td style="font-family:var(--sans); color:rgba(233,240,255,.9); font-weight:900;">${r.name}</td>
+        <td>${fmt(r.lucro,2)}</td>
+        <td>${(r.delta>=0?"+":"")}${fmt(r.delta,2)}</td>
+      </tr>
+    `).join("");
+
+    document.getElementById("scTable").querySelector("tbody").innerHTML = tbody || `<tr><td colspan="3">—</td></tr>`;
+  }
+
+  // ================== ALERTAS + EXECUTIVO ==================
+  function buildAlerts(lot, gmd, luc){
+    // Lotação
+    if (!lot?.ok){
+      setBadge(document.getElementById("aLot"), "warn", "⚠️ Dados");
+      document.getElementById("aLotTxt").textContent = "Preencha a aba Lotação.";
+    } else {
+      const cap = lot.cap;
+      if (cap > 0){
+        const limiteSeguro = cap * (1 - lot.margem);
+        if (lot.uaha > cap){
+          setBadge(document.getElementById("aLot"), "bad", "🔴 Lotação alta");
+          document.getElementById("aLotTxt").textContent = `Lotação ${fmt(lot.uaha,2)} UA/ha acima da capacidade ${fmt(cap,2)} UA/ha.`;
+        } else if (lot.uaha > limiteSeguro){
+          setBadge(document.getElementById("aLot"), "warn", "🟡 No limite");
+          document.getElementById("aLotTxt").textContent = `Lotação ${fmt(lot.uaha,2)} UA/ha no limite (margem ${fmt(lot.margem*100,0)}%).`;
+        } else {
+          setBadge(document.getElementById("aLot"), "ok", "🟢 Ok");
+          document.getElementById("aLotTxt").textContent = `Lotação ${fmt(lot.uaha,2)} UA/ha dentro do seguro.`;
+        }
+      } else {
+        setBadge(document.getElementById("aLot"), "", "✅ Sem capacidade");
+        document.getElementById("aLotTxt").textContent = `Lotação ${fmt(lot.uaha,2)} UA/ha (informe capacidade para semáforo).`;
+      }
+    }
+
+    // GMD
+    if (!gmd?.ok){
+      setBadge(document.getElementById("aGmd"), "warn", "⚠️ Dados");
+      document.getElementById("aGmdTxt").textContent = "Preencha a aba GMD.";
+    } else {
+      if (gmd.gmd < gmd.meta*0.85){
+        setBadge(document.getElementById("aGmd"), "bad", "🔴 GMD baixo");
+        document.getElementById("aGmdTxt").textContent = `GMD ${fmt(gmd.gmd,3)} abaixo da meta ${fmt(gmd.meta,2)}.`;
+      } else if (gmd.gmd < gmd.meta){
+        setBadge(document.getElementById("aGmd"), "warn", "🟡 Atenção");
+        document.getElementById("aGmdTxt").textContent = `GMD ${fmt(gmd.gmd,3)} próximo da meta ${fmt(gmd.meta,2)}.`;
+      } else {
+        setBadge(document.getElementById("aGmd"), "ok", "🟢 Bom");
+        document.getElementById("aGmdTxt").textContent = `GMD ${fmt(gmd.gmd,3)} acima da meta ${fmt(gmd.meta,2)}.`;
+      }
+    }
+
+    // Lucro
+    if (!luc?.ok){
+      setBadge(document.getElementById("aLuc"), "warn", "⚠️ Dados");
+      document.getElementById("aLucTxt").textContent = "Preencha a aba Lucro.";
+    } else {
+      if (luc.lucroCab < 0){
+        setBadge(document.getElementById("aLuc"), "bad", "🔴 Prejuízo");
+        document.getElementById("aLucTxt").textContent = `Lucro/cab R$ ${fmt(luc.lucroCab,2)} | ROI ${fmt(luc.roi,1)}%.`;
+      } else if (luc.lucroCab < 150){
+        setBadge(document.getElementById("aLuc"), "warn", "🟡 Margem baixa");
+        document.getElementById("aLucTxt").textContent = `Lucro/cab R$ ${fmt(luc.lucroCab,2)} | ROI ${fmt(luc.roi,1)}%.`;
+      } else {
+        setBadge(document.getElementById("aLuc"), "ok", "🟢 Lucrativo");
+        document.getElementById("aLucTxt").textContent = `Lucro/cab R$ ${fmt(luc.lucroCab,2)} | ROI ${fmt(luc.roi,1)}%.`;
+      }
+    }
+
+    // Recomendações
+    const recos = [];
+    if (lot?.ok && lot.cap > 0 && lot.uaha > lot.cap){
+      recos.push("1) LOTAÇÃO: reduzir lotação (venda/remoção) ou aumentar oferta (suplemento/área).");
+    } else if (lot?.ok && lot.cap > 0 && lot.uaha > lot.cap*(1-lot.margem)){
+      recos.push("1) LOTAÇÃO: está no limite — monitorar pasto, água e planejar ajuste preventivo.");
+    }
+
+    if (gmd?.ok && gmd.gmd < gmd.meta){
+      recos.push("2) GMD: revisar água/sombra, oferta de pasto, mineral, sanidade e ajuste de suplemento.");
+    } else if (gmd?.ok) {
+      recos.push("2) GMD: manter manejo e planejar giro para capturar o ganho com menos dias.");
+    }
+
+    if (luc?.ok && luc.lucroCab < 0){
+      recos.push("3) LUCRO: atacar dias no sistema e custo diário; revisar compra (R$/@) e timing de venda.");
+    } else if (luc?.ok && luc.lucroCab < 150){
+      recos.push("3) LUCRO: margem baixa — rodar cenários e executar a alavanca de maior impacto (preço/custo/GMD/dias).");
+    } else if (luc?.ok){
+      recos.push("3) LUCRO: cenário lucrativo — padronizar rotina e replicar no próximo lote mantendo controle de custo/dia.");
+    }
+
+    if (recos.length === 0) recos.push("Calcule as abas para gerar recomendações.");
+
+    document.getElementById("aReco").textContent =
+`[AtivaGestão] Recomendações (prioridade)
+${recos.join("\n")}`;
+
+    // Executivo curto
+    const exec =
+`[AtivaGestão] Resumo Executivo
+Lotação: ${lot?.ok ? `${fmt(lot.uaha,2)} UA/ha` : "—"} ${lot?.ok ? `(${lot.statusTxt})` : ""}
+GMD: ${gmd?.ok ? `${fmt(gmd.gmd,3)} kg/dia` : "—"} ${gmd?.ok ? `(${gmd.statusTxt})` : ""}
+Lucro/cab: ${luc?.ok ? `R$ ${fmt(luc.lucroCab,2)}` : "—"} | ROI: ${luc?.ok ? `${fmt(luc.roi,1)}%` : "—"}
+Arroba usada: ${ARROBA_KG} kg (vivo)
+Recomendação: ${recos[0] || "—"}`;
+    document.getElementById("execSummary").textContent = exec;
+  }
+
+  // ================== RELATÓRIO “MULTINACIONAL” ==================
+  function buildReport(){
+    const lot = calcLotacaoData();
+    const gmd = calcGmdData();
+    const luc = calcLucroData();
+    buildAlerts(lot, gmd, luc);
+    buildScenarios();
+
+    const empresa = str("r_empresa") || "AtivaGestão Pecuária 4.0";
+    const cliente = str("r_cliente") || "—";
+    const local = str("r_local") || "—";
+    const resp = str("r_resp") || "Gabriel Oliveira";
+    const data = str("r_data") || new Date().toISOString().slice(0,10);
+    const obs = str("r_obs") || "";
+    const obsLot = str("lot_obs") || "";
+
+    // Recomendações “nível empresa”
+    const rec = [];
+    if (lot?.ok && lot.cap > 0 && lot.uaha > lot.cap){
+      rec.push("• Ajustar imediatamente a taxa de lotação para dentro da capacidade do pasto (redução de lotação ou reforço de oferta alimentar).");
+    } else if (lot?.ok && lot.cap > 0 && lot.uaha > lot.cap*(1-lot.margem)){
+      rec.push("• Implementar monitoramento semanal de oferta de forragem e consumo; o sistema está operando no limite da margem de segurança.");
+    } else if (lot?.ok){
+      rec.push("• Manter lotação atual e avaliar oportunidade de intensificação gradual (apenas se houver pasto/água e estratégia nutricional).");
+    }
+
+    if (gmd?.ok && gmd.gmd < gmd.meta){
+      rec.push("• Priorizar correções de desempenho (GMD): água/sombra, oferta de pasto, mineral, sanidade e ajuste de suplemento conforme categoria.");
+    } else if (gmd?.ok){
+      rec.push("• Padronizar o manejo que sustenta o GMD atual e reduzir variações (estresse, distância, disputa de cocho).");
+    }
+
+    if (luc?.ok && luc.lucroCab < 0){
+      rec.push("• Revisar viabilidade econômica: reduzir dias de permanência e custo diário, renegociar compra (R$/@) e buscar melhor janela de venda.");
+    } else if (luc?.ok && luc.lucroCab < 150){
+      rec.push("• Margem estreita: executar simulações (cenários) e priorizar a alavanca de maior impacto com execução simples no campo.");
+    } else if (luc?.ok){
+      rec.push("• Estratégia recomendada: manter operação, replicar o protocolo em novos lotes e reforçar controle de custos para preservar margem.");
+    }
+
+    // "Conclusão executiva"
+    let conclusao = "Sistema dentro de parâmetros operacionais aceitáveis.";
+    if (luc?.ok && luc.lucroCab < 0) conclusao = "Sistema economicamente inviável no cenário atual (prejuízo por cabeça).";
+    else if (luc?.ok && luc.lucroCab < 150) conclusao = "Sistema viável, porém com margem sensível (risco alto a variações de preço/custo).";
+    else if (luc?.ok) conclusao = "Sistema economicamente atrativo (margem positiva e ROI consistente).";
+
+    const blocoIndicadores =
+`INDICADORES-CHAVE (Campo)
+• Arroba adotada: ${ARROBA_KG} kg (vivo)
+• Lotação: ${lot?.ok ? `${fmt(lot.uaha,2)} UA/ha` : "—"} ${lot?.ok ? `| ${lot.statusTxt}` : ""}
+• GMD: ${gmd?.ok ? `${fmt(gmd.gmd,3)} kg/dia` : "—"} ${gmd?.ok ? `| ${gmd.statusTxt}` : ""}
+• Lucro/cab: ${luc?.ok ? `R$ ${fmt(luc.lucroCab,2)}` : "—"} ${luc?.ok ? `| ROI ${fmt(luc.roi,1)}% | ${luc.statusTxt}` : ""}`;
+
+    const blocoFinanceiro =
+`ECONOMIA (Recria/Engorda)
+• Compra/cab: ${luc?.ok ? `R$ ${fmt(luc.custoCompraCab,2)} (R$ ${fmt(luc.inputs.pc,2)}/@)` : "—"}
+• Engorda/cab: ${luc?.ok ? `R$ ${fmt(luc.custoEngordaCab,2)} (R$ ${fmt(luc.inputs.cd,2)}/dia + outros)` : "—"}
+• Venda/cab: ${luc?.ok ? `R$ ${fmt(luc.receitaVendaCab,2)} (R$ ${fmt(luc.inputs.pv,2)}/@)` : "—"}
+• Resultado/cab: ${luc?.ok ? `R$ ${fmt(luc.lucroCab,2)}` : "—"}`;
+
+    const blocoRecomendacoes =
+`RECOMENDAÇÕES TÉCNICAS (AtivaGestão)
+${rec.length ? rec.map(x=>x).join("\n") : "• Calcule as abas para gerar recomendações."}`;
+
+    const blocoObservacoes =
+`OBSERVAÇÕES
+• Campo: ${obs || "—"}
+• Pasto: ${obsLot || "—"}`;
+
+    const texto =
+`${empresa}
+RELATÓRIO EXECUTIVO — TOMADA DE DECISÃO (Curral / Pasto)
+
+Cliente/Propriedade: ${cliente}
+Local: ${local}
+Data: ${data}
+Responsável técnico: ${resp}
+
+${blocoIndicadores}
+
+${blocoFinanceiro}
+
+${blocoRecomendacoes}
+
+CONCLUSÃO EXECUTIVA
+• ${conclusao}
+
+${blocoObservacoes}
+
+— Documento gerado pelo sistema AtivaGestão Pecuária 4.0 (uso consultivo).`;
+
+    document.getElementById("reportPreview").textContent = texto;
+
+    // salva últimos dados do relatório no perfil também
+    return texto;
+  }
+
+  function printReport(){
+    buildReport();
+    // garante que estamos na aba relatório antes de imprimir
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelector('.tab[data-tab="relatorio"]').classList.add("active");
+    document.querySelectorAll(".tabpane").forEach(p=>p.classList.add("hide"));
+    document.getElementById("relatorio").classList.remove("hide");
+    setTimeout(()=> window.print(), 250);
+  }
+
+  async function copyReport(){
+    const t = buildReport();
+    try{
+      await navigator.clipboard.writeText(t);
+      alert("Relatório copiado ✅");
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = t; document.body.appendChild(ta);
+      ta.select(); document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert("Relatório copiado (modo compatível) ✅");
+    }
+  }
+
+  // ================== COPY SUMMARIES ==================
+  async function copySummary(which){
+    let text = "";
+    if (which === "lot") text = document.getElementById("lotSummary").textContent;
+    if (which === "gmd") text = document.getElementById("gmdSummary").textContent;
+    if (which === "luc") text = document.getElementById("lucSummary").textContent;
+    if (which === "exec") text = document.getElementById("execSummary").textContent;
+
+    try{
+      await navigator.clipboard.writeText(text);
+      alert("Copiado ✅");
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); document.execCommand("copy");
+      document.body.removeChild(ta);
+      alert("Copiado ✅");
+    }
+  }
+
+  // ================== UPDATE ALL ==================
+  function calcAll(){
+    const lot = calcLotacaoData();
+    const gmd = calcGmdData();
+    const luc = calcLucroData();
+    buildAlerts(lot, gmd, luc);
+  }
+
+  // ================== PERFIS (multi-lote/cliente) ==================
+  const FIELD_IDS = [
+    "lot_n","lot_pv","lot_area","lot_cap","lot_margem","lot_obs",
+    "g_p0","g_p1","g_d0","g_d1","g_dias","g_meta","g_cat",
+    "l_n","l_dias","l_p0","l_p1","l_pc","l_pv","l_cd","l_outros","l_mort",
+    "r_cliente","r_local","r_data","r_resp","r_empresa","r_obs"
+  ];
+
+  const profiles = {
+    getAll(){
+      try{
+        return JSON.parse(localStorage.getItem(STORE_KEY_PROFILES) || "{}");
+      }catch(e){ return {}; }
+    },
+    setAll(obj){
+      localStorage.setItem(STORE_KEY_PROFILES, JSON.stringify(obj));
+    },
+    listNames(){
+      const all = this.getAll();
+      const names = Object.keys(all).sort((a,b)=> a.localeCompare(b));
+      return names.length ? names : ["Padrão"];
+    },
+    ensureDefault(){
+      const all = this.getAll();
+      if (!all["Padrão"]){
+        all["Padrão"] = this.captureCurrent();
+        this.setAll(all);
+      }
+    },
+    captureCurrent(){
+      const data = {};
+      FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        data[id] = el ? el.value : "";
+      });
+      return data;
+    },
+    apply(data){
+      FIELD_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (data && Object.prototype.hasOwnProperty.call(data, id)) el.value = data[id];
+      });
+    },
+    refreshSelect(selectedName){
+      const sel = document.getElementById("profileSelect");
+      const names = this.listNames();
+      sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      if (selectedName && names.includes(selectedName)) sel.value = selectedName;
+    },
+    saveAs(){
+      const name = str("profileName");
+      if (!name){
+        alert("Digite um nome para o perfil (ex.: Fazenda X - Lote A).");
+        return;
+      }
+      const all = this.getAll();
+      all[name] = this.captureCurrent();
+      this.setAll(all);
+      localStorage.setItem(STORE_KEY_LAST, name);
+      this.refreshSelect(name);
+      document.getElementById("profileName").value = "";
+      alert("Perfil salvo ✅");
+    },
+    loadSelected(){
+      const sel = document.getElementById("profileSelect").value;
+      const all = this.getAll();
+      const data = all[sel];
+      if (!data){
+        alert("Perfil não encontrado.");
+        return;
+      }
+      this.apply(data);
+      localStorage.setItem(STORE_KEY_LAST, sel);
+      calcAll();
+      alert("Perfil carregado ✅");
+    },
+    deleteSelected(){
+      const sel = document.getElementById("profileSelect").value;
+      if (sel === "Padrão"){
+        alert("Não é possível excluir o perfil Padrão.");
+        return;
+      }
+      if (!confirm(`Excluir "${sel}"?`)) return;
+      const all = this.getAll();
+      delete all[sel];
+      this.setAll(all);
+      localStorage.setItem(STORE_KEY_LAST, "Padrão");
+      this.refreshSelect("Padrão");
+      this.loadSelected();
+      alert("Excluído ✅");
+    }
+  };
+
+  function escapeHtml(s){
+    return (s||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+  }
+
+  // ================== INIT ==================
+  window.addEventListener("load", () => {
+    // default date in report
+    const d = new Date().toISOString().slice(0,10);
+    const rData = document.getElementById("r_data");
+    if (rData && !rData.value) rData.value = d;
+
+    profiles.ensureDefault();
+    const last = localStorage.getItem(STORE_KEY_LAST) || "Padrão";
+    profiles.refreshSelect(last);
+    // load last
+    const all = profiles.getAll();
+    if (all[last]) profiles.apply(all[last]);
+    calcAll();
+  });
+</script>
+</body>
+</html>
